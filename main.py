@@ -18,8 +18,28 @@ def excuse_text():
     return EXCUSE
 
 
+def output_folder():
+    """The judge reads MAKEFUN_OUTPUT_DIR, falling back to /output."""
+    return os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+
+
+def save_entry_copy(text):
+    """Write entry.txt beside the run; a failed write must not crash."""
+    try:
+        folder = output_folder()
+        os.makedirs(folder, exist_ok=True)
+        target = os.path.join(folder, "entry.txt")
+        with open(target, "w", encoding="utf-8", newline="") as handle:
+            handle.write(text)
+    except OSError:
+        pass
+
+
 def main():
-    sys.stdout.write(excuse_text())
+    # One sentence, two destinations: terminal and the judge's file.
+    text = excuse_text()
+    sys.stdout.write(text)
+    save_entry_copy(text)
 
 
 if __name__ == "__main__":
